@@ -137,6 +137,11 @@ test("displayPrice with native prices off: converted to the base currency at the
   assert.deepEqual(displayPrice(100, "AUD", "AUD", {}, false), { amount: 100, currency: "AUD", via: null });
 });
 
+test("displayPrice never converts an exchange rate", () => {
+  const usdmxn = { "MXNUSD=X": { price: 0.054 } };
+  assert.deepEqual(displayPrice(18.52, "MXN", "USD", usdmxn, false, "fx"), { amount: 18.52, currency: "MXN", via: null });
+  assert.deepEqual(displayPrice(18.52, "MXN", "USD", usdmxn, false, "stock"), { amount: 18.52 * 0.054, currency: "USD", via: "MXNUSD=X" });
+});
 test("displayPrice with native prices off and no rate falls back to the native price", () => {
   assert.deepEqual(displayPrice(100, "USD", "AUD", {}, false), { amount: 100, currency: "USD", via: null });
   // A rate for another pair does not help.

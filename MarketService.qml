@@ -8,6 +8,7 @@ import "lib/holdings.mjs" as Holdings
 import "lib/quotecache.mjs" as QuoteCache
 import "lib/providers/index.mjs" as Providers
 import "lib/cash.mjs" as Cash
+import "lib/converter.mjs" as Converter
 
 // Prices, history, search and holdings for the widget and panel. This is the
 // plugin's only I/O: curl (through Fetcher), timers and two files (written
@@ -70,6 +71,10 @@ QtObject {
   property string holdingsError: ""
   // lib/portfolio.mjs PortfolioView of `holdings` in the base currency.
   readonly property var portfolio: Portfolio.valuePortfolio(holdings, quotes, states, config.baseCurrency)
+  // lib/converter.mjs ConverterView of the USD/MXN rate in the direction the
+  // settings ask for, or null while the converter is off. Its pair is fetched
+  // like any other asset (Market.assetsToFetch).
+  readonly property var converter: Converter.converterView(quotes, states, config)
   // Health (lib/types.mjs) per provider id: {yahoo: Health, coingecko: Health}.
   property var providerHealth: ({
     yahoo: { failures: 0, failingSince: null, lastSuccess: null, lastFailure: null },

@@ -4,7 +4,7 @@ import { normalizeSettings, CURRENCIES, DEFAULTS } from "../lib/settings.mjs";
 
 test("defaults show bitcoin with no setup", () => {
   const { settings, notes } = normalizeSettings({});
-  assert.deepEqual(settings, { baseCurrency: "USD", refreshSeconds: 60, rotateSeconds: 5, range: "1M", bar: ["crypto:bitcoin"], watch: [], nativePrices: true });
+  assert.deepEqual(settings, { baseCurrency: "USD", refreshSeconds: 60, rotateSeconds: 5, range: "1M", bar: ["crypto:bitcoin"], watch: [], nativePrices: true, converter: false, converterInverse: false });
   assert.deepEqual(notes, []);
 });
 
@@ -122,4 +122,14 @@ test("nativePrices that is not a boolean falls back to true with a note", () => 
     assert.equal(settings.nativePrices, true, JSON.stringify(raw));
     assert.deepEqual(notes, ["nativePrices must be true or false; using true."], JSON.stringify(raw));
   }
+});
+
+test("converter flags: booleans kept, absent is off without a note, anything else is off with a note", () => {
+  assert.deepEqual(normalizeSettings({ converter: true, converterInverse: true }).settings.converter, true);
+  assert.equal(normalizeSettings({ converter: true, converterInverse: true }).settings.converterInverse, true);
+  assert.deepEqual(normalizeSettings({}).notes, []);
+  const bad = normalizeSettings({ converter: "yes", converterInverse: 1 });
+  assert.equal(bad.settings.converter, false);
+  assert.equal(bad.settings.converterInverse, false);
+  assert.deepEqual(bad.notes, ["converter must be true or false; using false.", "converterInverse must be true or false; using false."]);
 });

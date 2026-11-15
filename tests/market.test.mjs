@@ -242,3 +242,9 @@ test("fx pairs include the rates followed cash needs", () => {
   assert.deepEqual(fxPairs(quotes, [], "AUD", ["cash:EUR", "cash:AUD", "VOO", "cash:USD"]), ["EURAUD=X", "USDAUD=X"]);
   assert.deepEqual(fxPairs(quotes, [], "AUD"), ["USDAUD=X"]);
 });
+
+test("the converter's pair is fetched while it is on, after everything else", () => {
+  assert.deepEqual(assetsToFetch({ bar: ["portfolio"], watch: ["VOO"], converter: true }, []), ["VOO", "USDMXN=X"]);
+  assert.deepEqual(assetsToFetch({ bar: ["portfolio"], watch: ["USDMXN=X"], converter: true }, []), ["USDMXN=X"]);
+  assert.deepEqual(assetsToFetch({ bar: ["portfolio"], watch: ["VOO"], converter: false }, []), ["VOO"]);
+});
