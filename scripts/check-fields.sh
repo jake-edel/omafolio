@@ -59,7 +59,7 @@ ShellRoot {
   QtObject {
     id: stubMarket
     property var config: ({ baseCurrency: "USD", refreshSeconds: 60, rotateSeconds: 5, range: "1M",
-      bar: ["crypto:bitcoin"], watch: ["AAPL"], nativePrices: true, converter: false, converterInverse: false })
+      bar: ["crypto:bitcoin"], watch: ["AAPL"], nativePrices: true, converter: false })
     property var holdings: [{ asset: "VOO", quantity: 12, cost: 410.25 }]
     property var quotes: ({})
     property string holdingsError: ""

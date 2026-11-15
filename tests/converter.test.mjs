@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CONVERTER_ITEM, CONVERTER_PAIR, convert, converterAssets, converterView, converterWanted, invertSeries, pairAsset, pairLabel } from "../lib/converter.mjs";
+import { CONVERTER_ITEM, CONVERTER_PAIR, convert, converterAssets, converterView, converterWanted, invertSeries, pairAsset, pairLabel, switchedBase } from "../lib/converter.mjs";
 
 const T0 = 1_700_000_000_000;
 const usdmxn = (over = {}) => ({
@@ -16,7 +16,7 @@ test("the pair is USD/MXN, fetched as its forward Yahoo symbol", () => {
 
 test("converterAssets: the forward pair only while the converter is on", () => {
   assert.deepEqual(converterAssets({ converter: true }), ["USDMXN=X"]);
-  assert.deepEqual(converterAssets({ converter: true, converterInverse: true }), ["USDMXN=X"]);
+  assert.deepEqual(converterAssets({ converter: true, baseCurrency: "MXN" }), ["USDMXN=X"]);
   assert.deepEqual(converterAssets({ converter: false }), []);
   assert.deepEqual(converterAssets({}), []);
 });
@@ -41,7 +41,7 @@ test("converterView forward: the quote as it is, with its inverse alongside", ()
 });
 
 test("converterView inverse: every figure turned round, the day range's ends swapped", () => {
-  const v = converterView({ "USDMXN=X": usdmxn() }, { "USDMXN=X": "closed" }, { converter: true, converterInverse: true });
+  const v = converterView({ "USDMXN=X": usdmxn() }, { "USDMXN=X": "closed" }, { converter: true, baseCurrency: "MXN" });
   assert.equal(v.asset, "USDMXN=X");
   assert.equal(v.from, "MXN");
   assert.equal(v.to, "USD");
@@ -56,7 +56,7 @@ test("converterView inverse: every figure turned round, the day range's ends swa
 });
 
 test("converterView without a quote: no numbers, state missing", () => {
-  const v = converterView({}, {}, { converter: true, converterInverse: true });
+  const v = converterView({}, {}, { converter: true, baseCurrency: "MXN" });
   assert.equal(v.from, "MXN");
   assert.equal(v.rate, null);
   assert.equal(v.inverseRate, null);
@@ -68,8 +68,8 @@ test("converterView without a quote: no numbers, state missing", () => {
 });
 
 test("converterView ignores an unusable price, previous close or day range", () => {
-  assert.equal(converterView({ "USDMXN=X": usdmxn({ price: 0 }) }, {}, { converter: true, converterInverse: true }).rate, null);
-  const noPrev = converterView({ "USDMXN=X": usdmxn({ previousClose: 0 }) }, {}, { converter: true, converterInverse: true });
+  assert.equal(converterView({ "USDMXN=X": usdmxn({ price: 0 }) }, {}, { converter: true, baseCurrency: "MXN" }).rate, null);
+  const noPrev = converterView({ "USDMXN=X": usdmxn({ previousClose: 0 }) }, {}, { converter: true, baseCurrency: "MXN" });
   assert.equal(noPrev.rate, 0.05);
   assert.equal(noPrev.previousClose, null);
   assert.equal(noPrev.changePct, null);
@@ -85,7 +85,7 @@ test("invertSeries inverts every point into the pair's base currency and drops u
 
 test("convert multiplies by the shown rate; null without one", () => {
   const forward = converterView({ "USDMXN=X": usdmxn() }, {}, { converter: true });
-  const inverse = converterView({ "USDMXN=X": usdmxn() }, {}, { converter: true, converterInverse: true });
+  const inverse = converterView({ "USDMXN=X": usdmxn() }, {}, { converter: true, baseCurrency: "MXN" });
   assert.equal(convert(100, forward), 2000);
   assert.equal(convert(100, inverse), 5);
   assert.equal(convert(100, converterView({}, {}, { converter: true })), null);
@@ -104,5 +104,18 @@ test("the bar's converter item wants the rate as much as the panel's row does", 
 
 test("pairLabel names the shown direction", () => {
   assert.equal(pairLabel(null), "USD → MXN");
-  assert.equal(pairLabel(converterView({}, {}, { converter: true, converterInverse: true })), "MXN → USD");
+  assert.equal(pairLabel(converterView({}, {}, { converter: true, baseCurrency: "MXN" })), "MXN → USD");
+});
+
+test("switchedBase flips between the pair's currencies and offers nothing for others", () => {
+  assert.equal(switchedBase("USD"), "MXN");
+  assert.equal(switchedBase("MXN"), "USD");
+  assert.equal(switchedBase("EUR"), null);
+});
+
+test("the direction follows the base currency: MXN → USD only while the base is MXN", () => {
+  const quotes = { "USDMXN=X": usdmxn() };
+  assert.equal(pairLabel(converterView(quotes, {}, { converter: true, baseCurrency: "USD" })), "USD → MXN");
+  assert.equal(pairLabel(converterView(quotes, {}, { converter: true, baseCurrency: "MXN" })), "MXN → USD");
+  assert.equal(pairLabel(converterView(quotes, {}, { converter: true, baseCurrency: "EUR" })), "USD → MXN");
 });

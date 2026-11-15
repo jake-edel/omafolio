@@ -907,7 +907,7 @@ FocusScope {
     Caption {
       width: column.width
       bottomPadding: Style.space(4)
-      text: "Live from Yahoo. ⇄ in the panel shows it the other way round."
+      text: "Live from Yahoo. ⇄ in the panel switches every amount between USD and MXN."
     }
 
     // ---- Bar rotation

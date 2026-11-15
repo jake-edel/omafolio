@@ -51,20 +51,18 @@ once. You can also edit the file by hand.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `baseCurrency` | `USD` | Currency your totals, values and gains are shown in. One of USD, AUD, EUR, GBP, CAD, NZD, JPY, CHF, SGD, HKD, SEK, NOK, DKK, INR. |
+| `baseCurrency` | `USD` | Currency your totals, values and gains are shown in. One of USD, AUD, EUR, GBP, CAD, NZD, JPY, CHF, SGD, HKD, SEK, NOK, DKK, INR, MXN. With the converter on, its ⇄ button switches between USD and MXN. |
 | `nativePrices` | `true` | Show each asset's price (in the bar and the watchlist) in the asset's own currency. `false` converts those prices to `baseCurrency`. |
 | `refreshSeconds` | `60` | Price refresh interval. The minimum is 60; a lower value is used as 60. |
 | `rotateSeconds` | `5` | Seconds each item stays in the bar. The minimum is 2. |
 | `range` | `1M` | Chart range the panel opens on: `1D`, `1W`, `1M`, `3M`, `6M` or `1Y`. |
 | `bar` | `["crypto:bitcoin"]` | Items to rotate through, in order. `portfolio` is your total, `converter` the USD/MXN rate; anything else is an asset reference. |
 | `watch` | `[]` | Assets you follow without holding them. |
-| `converter` | `false` | Show the USD → MXN rate under the panel's tabs, with the rate the other way round beneath it. |
-| `converterInverse` | `false` | Show the converter as MXN → USD. The panel's ⇄ button flips it. |
+| `converter` | `false` | Show the USD/MXN rate under the panel's tabs, read from your base currency (`MXN → USD` when it is MXN), with the rate the other way round beneath it. Its ⇄ button switches `baseCurrency` between USD and MXN, so every amount follows. |
 
 Values the widget cannot use are corrected, not rejected. A `refreshSeconds`
 below 60 is used as 60 and a `rotateSeconds` below 2 as 2. A non-number, an
-unknown currency, an unknown range or a `nativePrices`, `converter` or
-`converterInverse` that is not `true` or `false` falls back to the default. Invalid `bar` and `watch` entries (anything
+unknown currency, an unknown range or a `nativePrices` or `converter` that is not `true` or `false` falls back to the default. Invalid `bar` and `watch` entries (anything
 but a non-blank string) are dropped, a `bar` or `watch` that is not a list is
 ignored, and an empty `bar` shows Bitcoin. The settings page notes each of
 these corrections except the empty-bar fallback.

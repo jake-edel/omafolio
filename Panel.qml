@@ -5,6 +5,7 @@ import qs.Ui
 import "lib/panel.mjs" as PanelLib
 import "lib/barframe.mjs" as BarFrame
 import "lib/settingspage.mjs" as PageLib
+import "lib/converter.mjs" as Converter
 
 // The popup under the bar widget. Two tabs:
 // - Portfolio: the total, day move and unrealised gain over a chart of the
@@ -15,7 +16,8 @@ import "lib/settingspage.mjs" as PageLib
 // `range` setting) drives the chart, the row sparklines and the rows' moves; history is asked of
 // MarketService while the panel is open. Hovering the chart marks the nearest point with its
 // value, move and time. The gear opens the settings page. With the `converter`
-// setting on, a USD/MXN row sits under the tabs; ⇄ flips its direction.
+// setting on, a USD/MXN row sits under the tabs; ⇄ switches the base currency
+// between USD and MXN, which turns every amount and the rate round.
 //
 // Owns only view state (tab, selected row, range). What each line says comes
 // from lib/panel.mjs; prices, history and health from the shared MarketService.
@@ -127,8 +129,15 @@ Panel {
       root.bar.shell.updateEntryInline(root.moduleName, entry)
   }
 
-  function flipConverter() {
-    if (market) persist({ converterInverse: !market.config.converterInverse })
+  // The base currency ⇄ switches to (USD <-> MXN); "" when the base is
+  // neither, and ⇄ is hidden. The rate's direction follows the base.
+  readonly property string otherBase: {
+    var next = market ? Converter.switchedBase(market.config.baseCurrency) : null
+    return next === null ? "" : next
+  }
+
+  function switchBase() {
+    if (otherBase !== "") persist({ baseCurrency: otherBase })
   }
 
   function showTab(name) {
@@ -373,7 +382,7 @@ Panel {
             }
           }
 
-          // ---- Converter: the rate, its day move, and ⇄ to turn it round.
+          // ---- Converter: the rate, its day move, and ⇄ to switch the base.
           Item {
             id: converterRow
             Layout.fillWidth: true
@@ -422,8 +431,8 @@ Panel {
               }
 
               Text {
-                anchors.right: swap.left
-                anchors.rightMargin: Style.space(4)
+                anchors.right: swap.visible ? swap.left : parent.right
+                anchors.rightMargin: swap.visible ? Style.space(4) : 0
                 anchors.verticalCenter: parent.verticalCenter
                 textFormat: Text.PlainText
                 text: converterRow.frame ? converterRow.frame.change : ""
@@ -437,12 +446,13 @@ Panel {
                 anchors.right: parent.right
                 anchors.rightMargin: -Style.space(4)
                 anchors.verticalCenter: parent.verticalCenter
+                visible: root.otherBase !== ""
                 iconText: "⇄"
-                tooltipText: root.market && root.market.converter ? "Show " + root.market.converter.to + " → " + root.market.converter.from : "Swap"
+                tooltipText: "Show amounts in " + root.otherBase
                 foreground: root.dim
                 hoverColor: root.fg
                 fontFamily: root.fontFamily
-                onClicked: root.flipConverter()
+                onClicked: root.switchBase()
               }
             }
 

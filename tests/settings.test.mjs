@@ -4,7 +4,7 @@ import { normalizeSettings, CURRENCIES, DEFAULTS } from "../lib/settings.mjs";
 
 test("defaults show bitcoin with no setup", () => {
   const { settings, notes } = normalizeSettings({});
-  assert.deepEqual(settings, { baseCurrency: "USD", refreshSeconds: 60, rotateSeconds: 5, range: "1M", bar: ["crypto:bitcoin"], watch: [], nativePrices: true, converter: false, converterInverse: false });
+  assert.deepEqual(settings, { baseCurrency: "USD", refreshSeconds: 60, rotateSeconds: 5, range: "1M", bar: ["crypto:bitcoin"], watch: [], nativePrices: true, converter: false });
   assert.deepEqual(notes, []);
 });
 
@@ -17,7 +17,7 @@ test("non-object input is treated as empty", () => {
 });
 
 test("currency list is the supported set", () => {
-  assert.deepEqual([...CURRENCIES], ["USD", "AUD", "EUR", "GBP", "CAD", "NZD", "JPY", "CHF", "SGD", "HKD", "SEK", "NOK", "DKK", "INR"]);
+  assert.deepEqual([...CURRENCIES], ["USD", "AUD", "EUR", "GBP", "CAD", "NZD", "JPY", "CHF", "SGD", "HKD", "SEK", "NOK", "DKK", "INR", "MXN"]);
 });
 
 test("refresh below 60 is used as 60 with a note", () => {
@@ -124,12 +124,14 @@ test("nativePrices that is not a boolean falls back to true with a note", () => 
   }
 });
 
-test("converter flags: booleans kept, absent is off without a note, anything else is off with a note", () => {
-  assert.deepEqual(normalizeSettings({ converter: true, converterInverse: true }).settings.converter, true);
-  assert.equal(normalizeSettings({ converter: true, converterInverse: true }).settings.converterInverse, true);
+test("converter flag: a boolean is kept, absent is off without a note, anything else is off with a note", () => {
+  assert.equal(normalizeSettings({ converter: true }).settings.converter, true);
   assert.deepEqual(normalizeSettings({}).notes, []);
-  const bad = normalizeSettings({ converter: "yes", converterInverse: 1 });
+  const bad = normalizeSettings({ converter: "yes" });
   assert.equal(bad.settings.converter, false);
-  assert.equal(bad.settings.converterInverse, false);
-  assert.deepEqual(bad.notes, ["converter must be true or false; using false.", "converterInverse must be true or false; using false."]);
+  assert.deepEqual(bad.notes, ["converter must be true or false; using false."]);
+});
+
+test("MXN is a base currency", () => {
+  assert.equal(normalizeSettings({ baseCurrency: "mxn" }).settings.baseCurrency, "MXN");
 });

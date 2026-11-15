@@ -217,7 +217,7 @@ test("portfolio: cash, which never closes, does not keep the frame from showing 
 
 const usdmxn = q("USDMXN=X", "USDMXN=X", 20, 16, "yahoo", { kind: "fx", currency: "MXN" });
 const conv = (inverse, state = "live", withQuote = true) => converterView(
-  withQuote ? { "USDMXN=X": usdmxn } : {}, { "USDMXN=X": state }, { converter: true, converterInverse: inverse });
+  withQuote ? { "USDMXN=X": usdmxn } : {}, { "USDMXN=X": state }, { converter: true, baseCurrency: inverse ? "MXN" : "USD" });
 
 test("converter frame: the pair, its rate and move, either way round", () => {
   const f = barFrame("converter", data({ converter: conv(false) }));

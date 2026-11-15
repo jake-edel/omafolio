@@ -44,6 +44,13 @@ test("prefix covers every dollar and symbol currency", () => {
   assert.equal(currencyPrefix("EUR", "USD"), "€");
 });
 
+test("MXN is always MX$, as the base too", () => {
+  assert.equal(currencyPrefix("MXN", "USD"), "MX$");
+  assert.equal(currencyPrefix("MXN", "MXN"), "MX$");
+  assert.equal(currencyPrefix("USD", "MXN"), "US$");
+  assert.equal(formatMoney(412300, "MXN", "MXN"), "MX$412,300");
+});
+
 test("prefix for an unknown currency is its code with a space", () => {
   assert.equal(currencyPrefix("XYZ", "USD"), "XYZ ");
 });
