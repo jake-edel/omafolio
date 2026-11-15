@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { barFrame, displayPrice, shortName } from "../lib/barframe.mjs";
+import { barFrame, converterCaption, displayPrice, shortName } from "../lib/barframe.mjs";
+import { converterView } from "../lib/converter.mjs";
 
 const FRI_1600 = new Date(2026, 9, 9, 16, 0).getTime();
 const FAIL_1402 = new Date(2026, 9, 9, 14, 2).getTime();
@@ -212,4 +213,40 @@ test("portfolio: cash, which never closes, does not keep the frame from showing 
   assert.equal(barFrame("portfolio", data({ portfolio: view({ positions }) })).state, "closed");
   // Cash alone is not a market: the frame stays live.
   assert.equal(barFrame("portfolio", data({ portfolio: view({ positions: positions.slice(1) }) })).state, "live");
+});
+
+const usdmxn = q("USDMXN=X", "USDMXN=X", 20, 16, "yahoo", { kind: "fx", currency: "MXN" });
+const conv = (inverse, state = "live", withQuote = true) => converterView(
+  withQuote ? { "USDMXN=X": usdmxn } : {}, { "USDMXN=X": state }, { converter: true, converterInverse: inverse });
+
+test("converter frame: the pair, its rate and move, either way round", () => {
+  const f = barFrame("converter", data({ converter: conv(false) }));
+  assert.deepEqual([f.label, f.value, f.change, f.direction, f.state, f.warn, f.tooltip], ["USD → MXN", "20.00", "▲ 25.0%", "up", "live", false, ""]);
+  const i = barFrame("converter", data({ converter: conv(true) }));
+  assert.deepEqual([i.label, i.value, i.change, i.direction], ["MXN → USD", "0.05000", "▼ 20.0%", "down"]);
+});
+test("converter frame: never converted into the base currency", () => {
+  const f = barFrame("converter", data({ converter: conv(false), baseCurrency: "AUD", nativePrices: false }));
+  assert.equal(f.value, "20.00");
+});
+test("converter frame: closed and stale as the rate's state says, stale explained", () => {
+  assert.equal(barFrame("converter", data({ converter: conv(false, "closed") })).state, "closed");
+  const s = barFrame("converter", data({ converter: conv(false, "stale"), quotes: { "USDMXN=X": usdmxn } }));
+  assert.equal(s.state, "stale");
+  assert.equal(s.warn, true);
+  assert.match(s.tooltip, /^Includes 1 stale price: USDMXN=X as of /);
+});
+test("converter frame without a rate: … before Yahoo is tried, — after, and no view at all is …", () => {
+  const waiting = barFrame("converter", data({ converter: conv(false, "missing", false), providerHealth: { yahoo: fresh, coingecko: fresh } }));
+  assert.deepEqual([waiting.label, waiting.value, waiting.state, waiting.tooltip], ["USD → MXN", "…", "missing", ""]);
+  const gone = barFrame("converter", data({ converter: conv(false, "missing", false) }));
+  assert.deepEqual([gone.value, gone.tooltip], ["—", "USDMXN=X not found, not included"]);
+  assert.equal(barFrame("converter", data()).value, "…");
+});
+test("converterCaption: the other direction, closed noted, empty without a rate", () => {
+  assert.equal(converterCaption(conv(false)), "1 MXN = 0.05000 USD");
+  assert.equal(converterCaption(conv(true)), "1 USD = 20.00 MXN");
+  assert.equal(converterCaption(conv(false, "closed")), "1 MXN = 0.05000 USD · 󰒲 FX closed");
+  assert.equal(converterCaption(conv(false, "missing", false)), "");
+  assert.equal(converterCaption(null), "");
 });

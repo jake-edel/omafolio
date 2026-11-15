@@ -59,7 +59,7 @@ ShellRoot {
   QtObject {
     id: stubMarket
     property var config: ({ baseCurrency: "USD", refreshSeconds: 60, rotateSeconds: 5, range: "1M",
-      bar: ["crypto:bitcoin"], watch: ["AAPL"], nativePrices: true })
+      bar: ["crypto:bitcoin"], watch: ["AAPL"], nativePrices: true, converter: false, converterInverse: false })
     property var holdings: [{ asset: "VOO", quantity: 12, cost: 410.25 }]
     property var quotes: ({})
     property string holdingsError: ""
@@ -88,6 +88,11 @@ ShellRoot {
     property color fg: "white"
     property string fontFamily: "monospace"
     function releaseFocus() { sink.forceActiveFocus() }
+    function persist(patch) {
+      var entry = JSON.parse(JSON.stringify(settings))
+      for (var key in patch) entry[key] = patch[key]
+      settings = entry
+    }
   }
 
   FloatingWindow {

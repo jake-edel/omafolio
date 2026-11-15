@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  moveItem, withItem, withoutItem, toggleItem, parseAmount, snapSeconds, settingsEntry, kindLabel, itemLabel,
+  moveItem, withItem, withoutItem, toggleItem, parseAmount, snapSeconds, settingsEntry, kindLabel, itemLabel, CONVERTER_ITEM,
   displayPath, parentDir, PORTFOLIO_ITEM,
 } from "../lib/settingspage.mjs";
 
@@ -109,6 +109,7 @@ test("kindLabel names every kind and nothing else", () => {
 
 test("itemLabel names the portfolio total and assets as the panel does", () => {
   assert.equal(itemLabel(PORTFOLIO_ITEM, undefined), "󰄨 Portfolio total");
+  assert.equal(itemLabel(CONVERTER_ITEM, undefined), "USD → MXN rate");
   assert.equal(itemLabel("crypto:bitcoin", undefined), "₿ BTC");
   assert.equal(itemLabel("crypto:solana", undefined), "solana");
   assert.equal(itemLabel("VOO", /** @type {any} */ ({ symbol: "VOO" })), "VOO");

@@ -56,13 +56,15 @@ once. You can also edit the file by hand.
 | `refreshSeconds` | `60` | Price refresh interval. The minimum is 60; a lower value is used as 60. |
 | `rotateSeconds` | `5` | Seconds each item stays in the bar. The minimum is 2. |
 | `range` | `1M` | Chart range the panel opens on: `1D`, `1W`, `1M`, `3M`, `6M` or `1Y`. |
-| `bar` | `["crypto:bitcoin"]` | Items to rotate through, in order. `portfolio` is your total; anything else is an asset reference. |
+| `bar` | `["crypto:bitcoin"]` | Items to rotate through, in order. `portfolio` is your total, `converter` the USD/MXN rate; anything else is an asset reference. |
 | `watch` | `[]` | Assets you follow without holding them. |
+| `converter` | `false` | Show the USD → MXN rate under the panel's tabs, with the rate the other way round beneath it. |
+| `converterInverse` | `false` | Show the converter as MXN → USD. The panel's ⇄ button flips it. |
 
 Values the widget cannot use are corrected, not rejected. A `refreshSeconds`
 below 60 is used as 60 and a `rotateSeconds` below 2 as 2. A non-number, an
-unknown currency, an unknown range or a `nativePrices` that is not `true` or
-`false` falls back to the default. Invalid `bar` and `watch` entries (anything
+unknown currency, an unknown range or a `nativePrices`, `converter` or
+`converterInverse` that is not `true` or `false` falls back to the default. Invalid `bar` and `watch` entries (anything
 but a non-blank string) are dropped, a `bar` or `watch` that is not a list is
 ignored, and an empty `bar` shows Bitcoin. The settings page notes each of
 these corrections except the empty-bar fallback.

@@ -3,6 +3,8 @@ import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
 import "lib/panel.mjs" as PanelLib
+import "lib/barframe.mjs" as BarFrame
+import "lib/settingspage.mjs" as PageLib
 
 // The popup under the bar widget. Two tabs:
 // - Portfolio: the total, day move and unrealised gain over a chart of the
@@ -12,7 +14,8 @@ import "lib/panel.mjs" as PanelLib
 // "← Portfolio" or Esc goes back. The range picker (1D/1W/1M/3M/6M/1Y, opening on the
 // `range` setting) drives the chart, the row sparklines and the rows' moves; history is asked of
 // MarketService while the panel is open. Hovering the chart marks the nearest point with its
-// value, move and time. The gear opens the settings page.
+// value, move and time. The gear opens the settings page. With the `converter`
+// setting on, a USD/MXN row sits under the tabs; ⇄ flips its direction.
 //
 // Owns only view state (tab, selected row, range). What each line says comes
 // from lib/panel.mjs; prices, history and health from the shared MarketService.
@@ -113,6 +116,21 @@ Panel {
     range = market ? market.config.range : "1M"
   }
 
+  // Writes `patch` into the widget's settings entry: locally first, so the
+  // control moves on the click and the service sees it at once, then to
+  // shell.json through the shell (Omacoins' persistSettings pattern).
+  function persist(patch) {
+    var entry = PageLib.settingsEntry(root.moduleName, root.settings, patch)
+    root.settings = entry
+    if (root.hostWidget && "settings" in root.hostWidget) root.hostWidget.settings = entry
+    if (root.bar && root.bar.shell && typeof root.bar.shell.updateEntryInline === "function")
+      root.bar.shell.updateEntryInline(root.moduleName, entry)
+  }
+
+  function flipConverter() {
+    if (market) persist({ converterInverse: !market.config.converterInverse })
+  }
+
   function showTab(name) {
     tab = name
     selected = ""
@@ -159,6 +177,13 @@ Panel {
     baseCurrency: market.config.baseCurrency,
     nativePrices: market.config.nativePrices,
     now: market.clock
+  }) : null
+
+  // The converter row (BarFrame.converterFrame), or null while the setting is off.
+  readonly property var converterFrame: market && market.config.converter ? BarFrame.converterFrame(market.converter, {
+    quotes: market.quotes,
+    states: market.states,
+    providerHealth: market.providerHealth
   }) : null
 
   readonly property bool portfolioTab: tab === "portfolio"
@@ -345,6 +370,89 @@ Panel {
               hoverColor: root.fg
               fontFamily: root.fontFamily
               onClicked: root.settingsOpen = !root.settingsOpen
+            }
+          }
+
+          // ---- Converter: the rate, its day move, and ⇄ to turn it round.
+          Item {
+            id: converterRow
+            Layout.fillWidth: true
+            Layout.topMargin: Style.space(12)
+            visible: !root.settingsShown && root.converterFrame !== null
+            implicitHeight: converterLine.implicitHeight + (converterCaption.visible ? converterCaption.implicitHeight : 0)
+            readonly property var frame: root.converterFrame
+            readonly property bool closed: frame !== null && frame.state === "closed"
+
+            Item {
+              id: converterLine
+              anchors.left: parent.left
+              anchors.right: parent.right
+              anchors.top: parent.top
+              implicitHeight: Math.max(converterValue.implicitHeight, swap.implicitHeight)
+
+              Text {
+                id: converterPair
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
+                text: converterRow.frame ? converterRow.frame.label : ""
+                color: root.dim
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.body
+              }
+
+              Text {
+                id: converterValue
+                anchors.left: converterPair.right
+                anchors.leftMargin: root.rowGap
+                anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
+                text: converterRow.frame ? converterRow.frame.value : ""
+                color: converterRow.closed ? root.dim : root.fg
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.body
+              }
+
+              Warning {
+                anchors.left: converterValue.right
+                anchors.leftMargin: Style.space(6)
+                anchors.verticalCenter: parent.verticalCenter
+                font.pixelSize: Style.font.body
+                tip: converterRow.frame ? converterRow.frame.tooltip : ""
+              }
+
+              Text {
+                anchors.right: swap.left
+                anchors.rightMargin: Style.space(4)
+                anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
+                text: converterRow.frame ? converterRow.frame.change : ""
+                color: converterRow.closed ? root.dim : root.moveColor(converterRow.frame ? converterRow.frame.direction : "flat")
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.body
+              }
+
+              PanelActionButton {
+                id: swap
+                anchors.right: parent.right
+                anchors.rightMargin: -Style.space(4)
+                anchors.verticalCenter: parent.verticalCenter
+                iconText: "⇄"
+                tooltipText: root.market && root.market.converter ? "Show " + root.market.converter.to + " → " + root.market.converter.from : "Swap"
+                foreground: root.dim
+                hoverColor: root.fg
+                fontFamily: root.fontFamily
+                onClicked: root.flipConverter()
+              }
+            }
+
+            Caption {
+              id: converterCaption
+              anchors.left: parent.left
+              anchors.right: parent.right
+              anchors.top: converterLine.bottom
+              visible: text !== ""
+              text: root.market ? BarFrame.converterCaption(root.market.converter) : ""
             }
           }
 

@@ -247,4 +247,6 @@ test("the converter's pair is fetched while it is on, after everything else", ()
   assert.deepEqual(assetsToFetch({ bar: ["portfolio"], watch: ["VOO"], converter: true }, []), ["VOO", "USDMXN=X"]);
   assert.deepEqual(assetsToFetch({ bar: ["portfolio"], watch: ["USDMXN=X"], converter: true }, []), ["USDMXN=X"]);
   assert.deepEqual(assetsToFetch({ bar: ["portfolio"], watch: ["VOO"], converter: false }, []), ["VOO"]);
+  // The bar's "converter" item is no asset, but it wants the pair.
+  assert.deepEqual(assetsToFetch({ bar: ["converter"], watch: [], converter: false }, []), ["USDMXN=X"]);
 });

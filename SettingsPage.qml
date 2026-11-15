@@ -52,16 +52,9 @@ FocusScope {
 
   // ---- Saving
 
-  // Writes `patch` into the widget's settings entry: locally first, so the
-  // control moves on the click and the service sees it at once, then to
-  // shell.json through the shell (Omacoins' persistSettings pattern).
+  // Writes `patch` into the widget's settings entry (Panel.persist).
   function persist(patch) {
-    if (!panel) return
-    var entry = PageLib.settingsEntry(panel.moduleName, panel.settings, patch)
-    panel.settings = entry
-    if (panel.hostWidget && "settings" in panel.hostWidget) panel.hostWidget.settings = entry
-    if (panel.bar && panel.bar.shell && typeof panel.bar.shell.updateEntryInline === "function")
-      panel.bar.shell.updateEntryInline(panel.moduleName, entry)
+    if (panel) panel.persist(patch)
   }
 
   // The asset's listing currency once its quote has said it; null before
@@ -837,6 +830,84 @@ FocusScope {
           page.unfocus()
         }
       }
+    }
+
+    // ---- Converter
+    SectionTitle { text: "CONVERTER" }
+
+    // Like the native prices row: a click anywhere, Space or Enter flips it.
+    Item {
+      id: converterRow
+      width: column.width
+      implicitHeight: Math.max(page.rowHeight, converterLabel.implicitHeight) + Style.space(6)
+      activeFocusOnTab: true
+
+      function flip() { page.persist({ converter: !page.config.converter }) }
+
+      Keys.onSpacePressed: flip()
+      Keys.onReturnPressed: flip()
+      Keys.onEnterPressed: flip()
+
+      Text {
+        id: converterLabel
+        anchors.left: parent.left
+        anchors.right: converterSwitch.left
+        anchors.rightMargin: page.gap
+        anchors.verticalCenter: parent.verticalCenter
+        textFormat: Text.PlainText
+        text: "Show the " + PageLib.itemLabel(PageLib.CONVERTER_ITEM, null) + " in the panel"
+        color: page.fg
+        font.family: page.fontFamily
+        font.pixelSize: Style.font.body
+        wrapMode: Text.Wrap
+      }
+
+      ToggleSwitch {
+        id: converterSwitch
+        anchors.right: parent.right
+        anchors.rightMargin: -cursorPad
+        anchors.verticalCenter: parent.verticalCenter
+        checked: page.config.converter === true
+        interactive: false
+        hasCursor: converterRow.activeFocus || converterMouse.containsMouse
+        cursorRing: true
+        foreground: page.fg
+      }
+
+      MouseArea {
+        id: converterMouse
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: converterRow.flip()
+      }
+    }
+
+    // The rate has no row of its own, so its bar toggle lives here.
+    Item {
+      width: column.width
+      height: page.rowHeight
+
+      Row {
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: Style.space(4)
+
+        Label {
+          anchors.verticalCenter: parent.verticalCenter
+          text: "Rotate it through the bar"
+        }
+
+        BarToggle {
+          anchors.verticalCenter: parent.verticalCenter
+          item: PageLib.CONVERTER_ITEM
+        }
+      }
+    }
+
+    Caption {
+      width: column.width
+      bottomPadding: Style.space(4)
+      text: "Live from Yahoo. ⇄ in the panel shows it the other way round."
     }
 
     // ---- Bar rotation

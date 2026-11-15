@@ -50,7 +50,8 @@ BarWidget {
     portfolio: market.portfolio,
     providerHealth: market.providerHealth,
     baseCurrency: market.config.baseCurrency,
-    nativePrices: market.config.nativePrices
+    nativePrices: market.config.nativePrices,
+    converter: market.converter
   }) : null
 
   // A wheel step holds the rotation still for this long, so the item the user

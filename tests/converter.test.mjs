@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CONVERTER_PAIR, convert, converterAssets, converterView, invertSeries, pairAsset } from "../lib/converter.mjs";
+import { CONVERTER_ITEM, CONVERTER_PAIR, convert, converterAssets, converterView, converterWanted, invertSeries, pairAsset, pairLabel } from "../lib/converter.mjs";
 
 const T0 = 1_700_000_000_000;
 const usdmxn = (over = {}) => ({
@@ -91,4 +91,18 @@ test("convert multiplies by the shown rate; null without one", () => {
   assert.equal(convert(100, converterView({}, {}, { converter: true })), null);
   assert.equal(convert(100, null), null);
   assert.equal(convert(NaN, forward), null);
+});
+
+test("the bar's converter item wants the rate as much as the panel's row does", () => {
+  assert.equal(CONVERTER_ITEM, "converter");
+  assert.equal(converterWanted({ converter: false, bar: ["portfolio", "converter"] }), true);
+  assert.equal(converterWanted({ converter: true, bar: [] }), true);
+  assert.equal(converterWanted({ converter: false, bar: ["portfolio"] }), false);
+  assert.deepEqual(converterAssets({ converter: false, bar: ["converter"] }), ["USDMXN=X"]);
+  assert.notEqual(converterView({}, {}, { converter: false, bar: ["converter"] }), null);
+});
+
+test("pairLabel names the shown direction", () => {
+  assert.equal(pairLabel(null), "USD → MXN");
+  assert.equal(pairLabel(converterView({}, {}, { converter: true, converterInverse: true })), "MXN → USD");
 });
