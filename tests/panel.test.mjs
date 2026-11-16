@@ -181,7 +181,7 @@ test("portfolio hero: total, day move, unrealised gain", () => {
   const h = portfolioHero(make());
   assert.equal(h.title, "Total value · AUD");
   assert.equal(h.value, "$27,240");
-  assert.deepEqual([h.change, h.direction], ["▲ 0.8%", "up"]);
+  assert.deepEqual([h.change, h.direction], ["▲ 0.8% (+$206)", "up"]);
   assert.equal(h.subLabel, "Unrealised");
   assert.equal(h.sub, "+$12,316 · ▲ 82.5%");
   assert.equal(h.subDirection, "up");
